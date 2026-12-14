@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون آنلاین ریاضی نهم - فصل چهارم (سطح متوسط) | دبیر: حسین قزل</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // =========================================================================
+        // تنظیمات اتصال به Google Sheet (لینک Web App شما به صورت دائمی تنظیم شد)
+        // =========================================================================
+        const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVmbLyAWEjjWPPl9JyC8Zk8PCpL5lDYWThG1cG03v-2lXksecSJkwH3Kk_wjV8jA5QcA/exec";
+
+        // =========================================================================
+        // ۱. بانک سوالات جدید سطح متوسط - فصل چهارم ریاضی نهم (توان و ریشه)
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f4f7fa;
+            color: #102a43;
+        }
+        .math-expr {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+            font-family: 'Times New Roman', 'Vazirmatn', serif;
+            font-weight: 700;
+            padding: 0 4px;
+        }
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.92em;
+            line-height: 1.1;
+        }
+        .math-frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 2px 4px;
+        }
+        .math-frac > span:last-child {
+            padding: 2px 4px 0 4px;
+        }
+        .math-sqrt {
+            display: inline-flex;
+            align-items: center;
+        }
+        .math-sqrt-over {
+            border-top: 1.5px solid currentColor;
+            padding: 0 3px;
+            margin-right: 1px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-200 selection:text-navy-900">
+
+    <!-- نوار بالای صفحه (Header) -->
+    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 border-b border-navy-800">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-lg">
+                    √xⁿ
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight">آزمون فصل چهارم ریاضی نهم (نوبت دوم)</h1>
+                    <p class="text-xs text-navy-200">مبحث: توان و ریشه (سطح متوسط)  |  دبیر: <span class="text-emerald-300 font-bold">حسین قزل</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-teacher-panel" onclick="toggleTeacherPanel()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>پنل دبیر (ثبت نمرات)</span>
+                    <span id="records-badge" class="bg-emerald-500 text-navy-950 text-xs font-black px-2 py-0.5 rounded-full">۰</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی برنامه -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- بخش ۱: صفحه ورود اطلاعات دانش‌آموز (Login View) -->
+        <!-- ========================================================= -->
+        <section id="view-login" class="fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden">
+                <div class="bg-gradient-to-l from-navy-900 to-navy-800 p-6 sm:p-8 text-white">
+                    <div class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30 mb-3">
+                        ارزشیابی آنلاین پایه نهم • سطح سوالات: متوسط
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">آزمون چهارگزینه‌ای فصل چهارم: توان و ریشه</h2>
+                    <p class="text-navy-100 text-sm sm:text-base leading-relaxed">
+                        دبیر مربوطه: <strong class="text-white">استاد حسین قزل</strong> — مدت زمان پاسخگویی <strong class="text-emerald-300">۴۵ دقیقه</strong> است. لطفاً نام و نام خانوادگی خود را دقیق وارد کنید.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- کارت‌های راهنمای آزمون -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center font-bold shrink-0">۱۰</div>
+                            <div>
+                                <div class="text-xs text-navy-700">تعداد سوالات</div>
+                                <div class="font-extrabold text-sm text-navy-900">۱۰ سوال (سطح متوسط)</div>
+                            </div>
+                        </div>
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">۲۰</div>
+                            <div>
+                                <div class="text-xs text-navy-700">بارم کل آزمون</div>
+                                <div class="font-extrabold text-sm text-navy-900">۲۰ نمره (هر سوال ۲ نمره)</div>
+                            </div>
+                        </div>
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">
+                                ۴۵
+                            </div>
+                            <div>
+                                <div class="text-xs text-navy-700">مدت زمان مجاز</div>
+                                <div class="font-extrabold text-sm text-navy-900">۴۵ دقیقه (ثبت خودکار)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- فرم ورود دانش‌آموز -->
+                    <form id="login-form" onsubmit="startExam(event)" class="space-y-5 max-w-xl mx-auto">
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-navy-900 mb-2">
+                                نام و نام خانوادگی دانش‌آموز <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" id="student-name" required placeholder="مثال: رضا کریمی"
+                                class="w-full rounded-2xl border-2 border-navy-100 bg-navy-50/40 px-4 py-3.5 text-base font-medium text-navy-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition-colors">
+                            <p id="name-error" class="hidden text-rose-600 text-xs font-bold mt-1.5">لطفاً نام و نام خانوادگی خود را وارد کنید.</p>
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-navy-900 mb-2">
+                                نام کلاس / شعبه (اختیاری)
+                            </label>
+                            <input type="text" id="student-class" placeholder="مثال: نهم ب"
+                                class="w-full rounded-2xl border-2 border-navy-100 bg-navy-50/40 px-4 py-3.5 text-base font-medium text-navy-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition-colors">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>شروع آزمون (۴۵ دقیقه)</span>
+                            <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۲: محیط برگزاری آزمون (Exam View) -->
+        <!-- ========================================================= -->
+        <section id="view-exam" class="hidden fade-in">
+            <!-- نوار وضعیت بالای آزمون -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-navy-100 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="exam-student-info" class="font-extrabold text-sm sm:text-base text-navy-900">دانش‌آموز: ---</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="exam-progress-text" class="text-xs sm:text-sm font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl">
+                            پاسخ‌داده‌شده: ۰ از ۱۰
+                        </span>
+                        <div id="timer-box" class="flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>زمان باقیمانده:</span>
+                            <span id="exam-timer" dir="ltr">۴۵:۰۰</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نوار پیشرفت -->
+                <div class="w-full bg-navy-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="exam-progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- دکمه‌های دسترسی سریع به شماره سوالات -->
+                <div id="question-pills" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-navy-100">
+                    <!-- به صورت پویا با جاوااسکریپت ساخته می‌شود -->
+                </div>
+            </div>
+
+            <!-- کارت نمایش سوال جاری -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-navy-100">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span id="question-number-badge" class="bg-navy-900 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl">
+                        سوال ۱ از ۱۰
+                    </span>
+                    <span id="question-topic-badge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-xl">
+                        مبحث: قوانین توان
+                    </span>
+                </div>
+
+                <!-- متن سوال -->
+                <div id="question-text" class="text-base sm:text-lg font-bold text-navy-900 leading-loose mb-6 bg-navy-50/50 p-4 sm:p-5 rounded-2xl border border-navy-100">
+                    <!-- متن سوال اینجا قرار می‌گیرد -->
+                </div>
+
+                <!-- گزینه‌های چهارگزینه‌ای -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- گزینه‌ها اینجا قرار می‌گیرند -->
+                </div>
+
+                <!-- دکمه‌های ناوبری پایین کارت -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-navy-100">
+                    <button id="btn-prev" onclick="prevQuestion()"
+                        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm bg-navy-50 hover:bg-navy-100 text-navy-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <span>سوال قبلی</span>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <button id="btn-next" onclick="nextQuestion()"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm bg-navy-900 hover:bg-navy-800 text-white transition-colors cursor-pointer">
+                            <span>سوال بعدی</span>
+                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+
+                        <button id="btn-finish" onclick="confirmFinishExam()"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                            <span>ثبت و پایان آزمون</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۳: کارنامه نهایی (فقط نتایج، بدون نمایش راه‌حل) (Result View) -->
+        <!-- ========================================================= -->
+        <section id="view-result" class="hidden fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden mb-6">
+                <div class="bg-gradient-to-l from-navy-900 to-navy-800 p-6 sm:p-10 text-white text-center">
+                    <div id="res-time-badge" class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-4 py-1.5 rounded-full text-xs font-bold mb-3">
+                        ✓ آزمون با موفقیت ثبت شد
+                    </div>
+                    <h2 id="res-student-name" class="text-2xl sm:text-3xl font-black mb-1">کارنامه آزمون</h2>
+                    <p id="res-student-meta" class="text-navy-200 text-xs sm:text-sm">کلاس: --- | زمان صرف‌شده: ---</p>
+
+                    <!-- باکس امتیازات -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-7">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">نمره نهایی از ۲۰</div>
+                            <div id="res-score-20" class="text-2xl sm:text-3xl font-black text-emerald-300">۲۰</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">درصد پاسخگویی</div>
+                            <div id="res-percent" class="text-2xl sm:text-3xl font-black text-white">۱۰۰٪</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">پاسخ صحیح</div>
+                            <div id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-300">۱۰</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">غلط یا نزده</div>
+                            <div id="res-wrong" class="text-2xl sm:text-3xl font-black text-rose-300">۰</div>
+                        </div>
+                    </div>
+
+                    <div id="res-feedback-banner" class="mt-6 inline-block bg-white/10 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl">
+                        عملکرد شما ثبت شد.
+                    </div>
+                </div>
+
+                <!-- وضعیت ارسال به گوگل شیت و دکمه‌های پایین کارنامه -->
+                <div class="p-6 sm:p-8 bg-navy-50/70 flex flex-col items-center justify-center gap-4">
+                    <div id="sync-status-box" class="w-full max-w-2xl mx-auto px-4 py-3.5 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-white border-navy-200 text-navy-700">
+                        <span id="sync-status-text">در حال بررسی وضعیت ارسال نمره به دفتر آنلاین دبیر...</span>
+                        <button id="btn-retry-sync" onclick="retrySyncToGoogleSheet()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
+                            تلاش مجدد برای ارسال
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-navy-600 text-center max-w-md">
+                        نتیجه آزمون شما ثبت شد. جهت حفظ امنیت سوالات آزمون، کلید و راه‌حل تشریحی در این صفحه نمایش داده نمی‌شود.
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                        <button onclick="resetToLogin()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                            <span>ثبت آزمون برای دانش‌آموز بعدی</span>
+                        </button>
+                        <button onclick="toggleTeacherPanel(true)" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span>مشاهده لیست نمرات کلاس (دبیر)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۴: پنل دبیر و لیست نمرات ثبت‌شده (Teacher View) -->
+        <!-- ========================================================= -->
+        <section id="view-teacher" class="hidden fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden">
+                <!-- هدر پنل دبیر -->
+                <div class="bg-navy-900 p-5 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">پنل مدیریت دبیر: حسین قزل</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">مدیریت اتصال Google Sheet و نمرات</h2>
+                    </div>
+                    <button onclick="closeTeacherPanel()" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-sm font-bold px-4 py-2.5 rounded-xl border border-white/15 transition-colors cursor-pointer">
+                        <span>بازگشت به صفحه آزمون</span>
+                        <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </button>
+                </div>
+
+                <!-- بخش تنظیم اتصال به Google Sheet و رمز پنل -->
+                <div class="p-5 sm:p-6 bg-emerald-50/50 border-b border-navy-100 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                            تنظیمات اتصال به Google Sheet و امنیت پنل
+                        </h3>
+                        <span id="sheet-connection-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            وضعیت: تنظیم نشده
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2">
+                            <label for="google-sheet-url-input" class="block text-xs font-bold text-navy-700 mb-1.5">
+                                لینک Web App اسکریپت گوگل (Google Apps Script URL)
+                            </label>
+                            <input type="url" id="google-sheet-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-navy-900 font-mono focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="teacher-pin-input" class="block text-xs font-bold text-navy-700 mb-1.5">
+                                رمز ورود پنل دبیر (پیش‌فرض: 1005)
+                            </label>
+                            <input type="text" id="teacher-pin-input" dir="ltr" placeholder="1005"
+                                class="w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-navy-900 font-mono focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="saveTeacherSettings()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <span>ذخیره تنظیمات در مرورگر</span>
+                        </button>
+                        <button onclick="testGoogleSheetConnection()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <span>ارسال رکورد آزمایشی به Google Sheet</span>
+                        </button>
+                        <span id="teacher-settings-feedback" class="text-xs font-bold text-emerald-700"></span>
+                    </div>
+                </div>
+
+                <!-- آمار کلی کلاس -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-6 bg-navy-50/60 border-b border-navy-100">
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">تعداد شرکت‌کنندگان</div>
+                        <div id="stat-total-students" class="text-2xl font-black text-navy-900 mt-1">۰ نفر</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">میانگین نمرات کلاس (از ۲۰)</div>
+                        <div id="stat-avg-score" class="text-2xl font-black text-emerald-600 mt-1">۰</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">بالاترین نمره ثبت‌شده</div>
+                        <div id="stat-max-score" class="text-2xl font-black text-navy-900 mt-1">۰</div>
+                    </div>
+                </div>
+
+                <!-- ابزارهای جستجو و خروجی -->
+                <div class="p-5 sm:p-6 border-b border-navy-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="relative flex-grow max-w-sm">
+                        <input type="text" id="teacher-search" oninput="renderTeacherTable()" placeholder="جستجوی نام دانش‌آموز یا کلاس..."
+                            class="w-full rounded-xl border border-navy-200 bg-navy-50/40 pr-10 pl-4 py-2.5 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none">
+                        <svg class="w-4 h-4 text-navy-400 absolute right-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="fetchRecordsFromGoogleSheet()" id="btn-sync-sheet-table" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0
