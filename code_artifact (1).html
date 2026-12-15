@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون آنلاین ریاضی نهم - فصل چهارم (توان و ریشه) | دبیر: حسین قزل</title>
+    <!-- بارگذاری فونت وزیرمتن برای خوانایی عالی فارسی و اعداد -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- بارگذاری Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f4f7fa;
+            color: #102a43;
+        }
+        /* استایل نمایش فرمول‌های ریاضی چپ‌به‌راست */
+        .math-expr {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+            font-family: 'Times New Roman', 'Vazirmatn', serif;
+            font-weight: 700;
+            padding: 0 4px;
+        }
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.92em;
+            line-height: 1.1;
+        }
+        .math-frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 2px 4px;
+        }
+        .math-frac > span:last-child {
+            padding: 2px 4px 0 4px;
+        }
+        .math-sqrt {
+            display: inline-flex;
+            align-items: center;
+        }
+        .math-sqrt-over {
+            border-top: 1.5px solid currentColor;
+            padding: 0 3px;
+            margin-right: 1px;
+        }
+        /* انیمیشن نرم جابه‌جایی صفحات */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* جلوگیری از انتخاب و کپی متن سوالات در حین آزمون */
+        .no-copy {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* واترمارک پویا در پس‌زمینه کادر سوال برای جلوگیری از اسکرین‌شات و ارسال سوال */
+        .question-watermark {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: space-around;
+            justify-content: space-around;
+            opacity: 0.065;
+            user-select: none;
+        }
+        .question-watermark span {
+            transform: rotate(-22deg);
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #102a43;
+            white-space: nowrap;
+            padding: 14px 18px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-200 selection:text-navy-900">
+
+    <!-- نوار بالای صفحه (Header) -->
+    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 border-b border-navy-800">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-lg">
+                    √xⁿ
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight">آزمون فصل چهارم ریاضی نهم (سطح متوسط)</h1>
+                    <p class="text-xs text-navy-200">مبحث: توان و ریشه  |  دبیر: <span class="text-emerald-300 font-bold">حسین قزل</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-teacher-panel" onclick="toggleTeacherPanel()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>پنل دبیر (ثبت نمرات)</span>
+                    <span id="records-badge" class="bg-emerald-500 text-navy-950 text-xs font-black px-2 py-0.5 rounded-full">۰</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی برنامه -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- بخش ۱: صفحه ورود اطلاعات دانش‌آموز (Login View) -->
+        <!-- ========================================================= -->
+        <section id="view-login" class="fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden">
+                <div class="bg-gradient-to-l from-navy-900 to-navy-800 p-6 sm:p-8 text-white">
+                    <div class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30 mb-3">
+                        ارزشیابی آنلاین پایه نهم متوسطه اول • سطح متوسط
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black mb-2">آزمون چهارگزینه‌ای فصل چهارم: توان و ریشه</h2>
+                    <p class="text-navy-100 text-sm sm:text-base leading-relaxed">
+                        دبیر مربوطه: <strong class="text-white">استاد حسین قزل</strong> — لطفاً پیش از شروع آزمون، نام و نام خانوادگی خود را به صورت دقیق وارد کنید. در پایان آزمون فقط نتیجه نمره نمایش داده می‌شود.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- کارت‌های راهنمای آزمون -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center font-bold shrink-0">۱۰</div>
+                            <div>
+                                <div class="text-xs text-navy-700">تعداد سوالات</div>
+                                <div class="font-extrabold text-sm text-navy-900">۱۰ سوال چهارگزینه‌ای</div>
+                            </div>
+                        </div>
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">۲۰</div>
+                            <div>
+                                <div class="text-xs text-navy-700">بارم کل آزمون</div>
+                                <div class="font-extrabold text-sm text-navy-900">۲۰ نمره (هر سوال ۲ نمره)</div>
+                            </div>
+                        </div>
+                        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">۴۰′</div>
+                            <div>
+                                <div class="text-xs text-navy-700">مدت زمان کل</div>
+                                <div class="font-extrabold text-sm text-navy-900">۴ دقیقه برای هر سوال</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- هشدار قوانین ضدتقلب پیش از شروع -->
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4 mb-7 text-xs sm:text-sm text-rose-900 space-y-1.5">
+                        <div class="font-black text-rose-800 flex items-center gap-1.5">
+                            <span>🛡️ مقررات امنیتی آزمون آنلاین (لطفاً با دقت بخوانید):</span>
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 text-rose-800/90 font-medium">
+                            <li>سوالات و ترتیب گزینه‌های هر دانش‌آموز کاملاً متفاوت و تصادفی است.</li>
+                            <li>آزمون <strong>یک‌طرفه</strong> است؛ پس از رفتن به سوال بعدی امکان بازگشت به سوال قبلی وجود ندارد.</li>
+                            <li>هر سوال حداکثر <strong>۴ دقیقه</strong> زمان دارد و پس از آن خودکار به سوال بعد می‌رود.</li>
+                            <li>نام شما به صورت <strong>واترمارک امنیتی</strong> روی صفحه سوالات درج می‌شود.</li>
+                            <li><strong>خروج از صفحه آزمون یا باز کردن برنامه دیگر</strong> ثبت می‌شود و در صورت تکرار (۳ بار)، آزمون به صورت خودکار پایان یافته و به دبیر گزارش می‌شود.</li>
+                        </ul>
+                    </div>
+
+                    <!-- فرم ورود دانش‌آموز -->
+                    <form id="login-form" onsubmit="startExam(event)" class="space-y-5 max-w-xl mx-auto">
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-navy-900 mb-2">
+                                نام و نام خانوادگی دانش‌آموز <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" id="student-name" required placeholder="مثال: علی محمدی"
+                                class="w-full rounded-2xl border-2 border-navy-100 bg-navy-50/40 px-4 py-3.5 text-base font-medium text-navy-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition-colors">
+                            <p id="name-error" class="hidden text-rose-600 text-xs font-bold mt-1.5">لطفاً نام و نام خانوادگی خود را وارد کنید.</p>
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-navy-900 mb-2">
+                                نام کلاس / شعبه (اختیاری)
+                            </label>
+                            <input type="text" id="student-class" placeholder="مثال: نهم الف"
+                                class="w-full rounded-2xl border-2 border-navy-100 bg-navy-50/40 px-4 py-3.5 text-base font-medium text-navy-900 focus:border-emerald-500 focus:bg-white focus:outline-none transition-colors">
+                        </div>
+
+                        <button type="submit" id="btn-start-exam"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>شروع آزمون ریاضی (۴۰ دقیقه)</span>
+                            <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۲: محیط برگزاری آزمون (Exam View) -->
+        <!-- ========================================================= -->
+        <section id="view-exam" class="hidden fade-in no-copy">
+            <!-- نوار وضعیت بالای آزمون -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-navy-100 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="exam-student-info" class="font-extrabold text-sm sm:text-base text-navy-900">دانش‌آموز: ---</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="cheat-counter-badge" class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+                            خروج از صفحه: ۰ از ۳
+                        </span>
+                        <div id="question-timer-box" class="flex items-center gap-1.5 bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors">
+                            <span>زمان این سوال:</span>
+                            <span id="question-timer">۰۴:۰۰</span>
+                        </div>
+                        <div id="timer-box" class="flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors">
+                            <span>کل:</span>
+                            <span id="exam-timer">۴۰:۰۰</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نوار پیشرفت -->
+                <div class="w-full bg-navy-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="exam-progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- نشانگر وضعیت سوالات (غیرقابل کلیک برای جلوگیری از پرش به عقب) -->
+                <div id="question-pills" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-navy-100">
+                    <!-- به صورت پویا با جاوااسکریپت ساخته می‌شود -->
+                </div>
+            </div>
+
+            <!-- کارت نمایش سوال جاری همراه با واترمارک نام دانش‌آموز -->
+            <div class="relative overflow-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-navy-100">
+                <!-- لایه واترمارک پویا برای جلوگیری از اسکرین‌شات و ارسال به دیگران -->
+                <div id="question-watermark-layer" class="question-watermark" aria-hidden="true"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span id="question-number-badge" class="bg-navy-900 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-xl">
+                            سوال ۱ از ۱۰
+                        </span>
+                        <span id="question-topic-badge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-xl">
+                            مبحث: قوانین توان
+                        </span>
+                    </div>
+
+                    <!-- متن سوال -->
+                    <div id="question-text" class="text-base sm:text-lg font-bold text-navy-900 leading-loose mb-6 bg-navy-50/60 p-4 sm:p-5 rounded-2xl border border-navy-100">
+                        <!-- متن سوال اینجا قرار می‌گیرد -->
+                    </div>
+
+                    <!-- گزینه‌های چهارگزینه‌ای -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- گزینه‌ها اینجا قرار می‌گیرند -->
+                    </div>
+
+                    <!-- دکمه‌های ناوبری پایین کارت (آزمون یک‌طرفه: بدون دکمه سوال قبلی) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-navy-100">
+                        <div class="text-xs text-navy-500 font-bold">
+                            ⚠️ توجه: امکان بازگشت به سوالات قبلی وجود ندارد.
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" id="btn-next" onclick="confirmNextQuestion()"
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm bg-navy-900 hover:bg-navy-800 text-white transition-colors cursor-pointer">
+                                <span>تایید و سوال بعدی</span>
+                                <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </button>
+
+                            <button type="button" id="btn-finish" onclick="confirmFinishExam()"
+                                class="hidden inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                <span>ثبت و پایان آزمون</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۳: نمایش فقط نتیجه نهایی بدون راه‌حل (Result View) -->
+        <!-- ========================================================= -->
+        <section id="view-result" class="hidden fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden mb-6">
+                <div class="bg-gradient-to-l from-navy-900 to-navy-800 p-6 sm:p-10 text-white text-center">
+                    <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-4 py-1.5 rounded-full text-xs font-bold mb-3">
+                        ✓ آزمون با موفقیت ثبت شد
+                    </div>
+                    <h2 id="res-student-name" class="text-2xl sm:text-3xl font-black mb-1">نتیجه آزمون</h2>
+                    <p id="res-student-meta" class="text-navy-200 text-xs sm:text-sm">کلاس: --- | زمان صرف‌شده: ---</p>
+
+                    <!-- باکس امتیازات -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-6">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">نمره نهایی از ۲۰</div>
+                            <div id="res-score-20" class="text-2xl sm:text-3xl font-black text-emerald-300">۲۰</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">درصد پاسخگویی</div>
+                            <div id="res-percent" class="text-2xl sm:text-3xl font-black text-white">۱۰۰٪</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">تعداد صحیح</div>
+                            <div id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-300">۱۰</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+                            <div class="text-xs text-navy-200 mb-1">غلط یا نزده</div>
+                            <div id="res-wrong" class="text-2xl sm:text-3xl font-black text-rose-300">۰</div>
+                        </div>
+                    </div>
+
+                    <div id="res-feedback-banner" class="mt-6 inline-block bg-white/10 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl">
+                        نتیجه آزمون شما ثبت شد.
+                    </div>
+
+                    <div id="res-security-report" class="mt-3 text-xs font-bold text-amber-200">
+                        وضعیت نظارت: بدون خروج غیرمجاز
+                    </div>
+                </div>
+
+                <!-- دکمه‌های اقدام پس از آزمون -->
+                <div class="p-5 sm:p-6 bg-navy-50/70 border-b border-navy-100 flex flex-wrap items-center justify-center gap-3">
+                    <div id="sync-status-box" class="w-full max-w-2xl mx-auto mb-2 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-white border-navy-200 text-navy-700">
+                        <span id="sync-status-text">در حال بررسی وضعیت ارسال نمره به دفتر آنلاین دبیر...</span>
+                        <button type="button" id="btn-retry-sync" onclick="retrySyncToGoogleSheet()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
+                            تلاش مجدد برای ارسال
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="resetToLogin()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                        <span>ثبت آزمون برای دانش‌آموز بعدی</span>
+                    </button>
+                    <button type="button" onclick="toggleTeacherPanel(true)" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span>پنل دبیر و لیست نمرات</span>
+                    </button>
+                </div>
+
+                <!-- بخش تحلیل و بررسی پاسخ‌های دانش‌آموز -->
+                <div class="p-6 sm:p-8">
+                    <h3 class="text-lg font-black text-navy-900 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        تحلیل عملکرد و بررسی پاسخ‌های شما
+                    </h3>
+                    <div id="review-list" class="space-y-4">
+                        <!-- کارت‌های تحلیل پاسخ‌های دانش‌آموز اینجا ساخته می‌شوند -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- بخش ۴: پنل دبیر و لیست نمرات ثبت‌شده (Teacher View) -->
+        <!-- ========================================================= -->
+        <section id="view-teacher" class="hidden fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-navy-100 overflow-hidden">
+                <!-- هدر پنل دبیر -->
+                <div class="bg-navy-900 p-5 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">پنل مدیریت دبیر: حسین قزل</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">مدیریت اتصال Google Sheet و نمرات</h2>
+                    </div>
+                    <button type="button" onclick="closeTeacherPanel()" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-sm font-bold px-4 py-2.5 rounded-xl border border-white/15 transition-colors cursor-pointer">
+                        <span>بازگشت به صفحه آزمون</span>
+                        <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </button>
+                </div>
+
+                <!-- بخش تنظیم اتصال به Google Sheet و رمز پنل -->
+                <div class="p-5 sm:p-6 bg-emerald-50/50 border-b border-navy-100 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                            تنظیمات اتصال به Google Sheet و امنیت پنل
+                        </h3>
+                        <span id="sheet-connection-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            وضعیت: متصل به Google Sheet
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2">
+                            <label for="google-sheet-url-input" class="block text-xs font-bold text-navy-700 mb-1.5">
+                                لینک Web App اسکریپت گوگل (Google Apps Script URL)
+                            </label>
+                            <input type="url" id="google-sheet-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-navy-900 font-mono focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="teacher-pin-input" class="block text-xs font-bold text-navy-700 mb-1.5">
+                                رمز ورود پنل دبیر (رمز این آزمون: 1005)
+                            </label>
+                            <input type="text" id="teacher-pin-input" dir="ltr" placeholder="1005"
+                                class="w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-navy-900 font-mono focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="saveTeacherSettings()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <span>ذخیره تنظیمات در مرورگر</span>
+                        </button>
+                        <button type="button" onclick="testGoogleSheetConnection()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <span>ارسال رکورد آزمایشی به Google Sheet</span>
+                        </button>
+                        <button type="button" onclick="loadRecordsFromGoogleSheet()" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <span>بروزرسانی از گوگل شیت</span>
+                        </button>
+                        <span id="teacher-settings-feedback" class="text-xs font-bold text-emerald-700"></span>
+                    </div>
+                </div>
+
+                <!-- آمار کلی کلاس -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-6 bg-navy-50/60 border-b border-navy-100">
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">تعداد شرکت‌کنندگان</div>
+                        <div id="stat-total-students" class="text-2xl font-black text-navy-900 mt-1">۰ نفر</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">میانگین نمرات کلاس (از ۲۰)</div>
+                        <div id="stat-avg-score" class="text-2xl font-black text-emerald-600 mt-1">۰</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-navy-100">
+                        <div class="text-xs text-navy-700 font-bold">بالاترین نمره ثبت‌شده</div>
+                        <div id="stat-max-score" class="text-2xl font-black text-navy-900 mt-1">۰</div>
+                    </div>
+                </div>
+
+                <!-- ابزارهای جستجو و خروجی -->
+                <div class="p-5 sm:p-6 border-b border-navy-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="relative flex-grow max-w-sm">
+                        <input type="text" id="teacher-search" oninput="renderTeacherTable()" placeholder="جستجوی نام دانش‌آموز یا کلاس..."
+                            class="w-full rounded-xl border border-navy-200 bg-navy-50/40 pr-10 pl-4 py-2.5 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none">
+                        <svg class="w-4 h-4 text-navy-400 absolute right-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>دانلود فایل اکسل (CSV)</span>
+                        </button>
+                        <button type="button" onclick="confirmClearAllRecords()" class="inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span>پاک کردن لیست</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- جدول نمرات -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-navy-50 text-navy-800 text-xs sm:text-sm border-b border-navy-100">
+                                <th class="py-3.5 px-4 font-extrabold">ردیف</th>
+                                <th class="py-3.5 px-4 font-extrabold">نام و نام خانوادگی</th>
+                                <th class="py-3.5 px-4 font-extrabold">کلاس</th>
+                                <th class="py-3.5 px-4 font-extrabold">نمره از ۲۰</th>
+                                <th class="py-3.5 px-4 font-extrabold">تعداد صحیح</th>
+                                <th class="py-3.5 px-4 font-extrabold">مدت آزمون</th>
+                                <th class="py-3.5 px-4 font-extrabold">وضعیت نظارت و سرعت</th>
+                                <th class="py-3.5 px-4 font-extrabold">تاریخ و ساعت ثبت</th>
+                                <th class="py-3.5 px-4 font-extrabold text-center">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-table-body" class="divide-y divide-navy-100 text-sm">
+                            <!-- ردیف‌های نمرات اینجا قرار می‌گیرند -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- پیام خالی بودن جدول -->
+                <div id="teacher-empty-state" class="hidden py-12 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-navy-50 text-navy-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <p class="font-bold text-navy-800">هنوز هیچ نمره‌ای ثبت نشده است.</p>
+                    <p class="text-xs text-navy-500 mt-1">پس از اتمام آزمون توسط دانش‌آموزان، نمرات به صورت خودکار ذخیره می‌شوند.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- فوتر برنامه -->
+    <footer class="bg-white border-t border-navy-100 py-4 px-4 text-center text-xs text-navy-600">
+        طراحی‌شده برای درس ریاضی پایه نهم (فصل چهارم: توان و ریشه)  •  دبیر: <strong class="text-navy-900">حسین قزل</strong>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- مودال سفارشی برای تاییدیه و پیام‌ها (جایگزین alert/confirm) -->
+    <!-- ========================================================= -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-navy-100 fade-in">
+            <h3 id="modal-title" class="text-lg font-black text-navy-900 mb-2">عنوان پیام</h3>
+            <div id="modal-body" class="text-sm text-navy-700 leading-relaxed mb-6">متن پیام</div>
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button" id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 text-navy-800 text-sm font-bold transition-colors cursor-pointer">
+                    انصراف
+                </button>
+                <button type="button" id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer">
+                    تایید
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // تنظیمات اتصال به Google Sheet، زمان‌بندی (۴ دقیقه برای هر سوال) و امنیت ضدتقلب
+        // =========================================================================
+        const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVmbLyAWEjjWPPl9JyC8Zk8PCpL5lDYWThG1cG03v-2lXksecSJkwH3Kk_wjV8jA5QcA/exec";
+        const PER_QUESTION_SECONDS = 4 * 60;        // ۴ دقیقه (۲۴۰ ثانیه) برای هر سوال
+        const EXAM_DURATION_SECONDS = 10 * PER_QUESTION_SECONDS; // ۴۰ دقیقه کل آزمون (۱۰ سوال × ۴ دقیقه)
+        const MAX_TAB_SWITCHES = 3;                 // حداکثر دفعات مجاز خروج از صفحه
+        const FAST_ANSWER_THRESHOLD_SEC = 10;       // آستانه تشخیص پاسخ‌گویی غیرعادی (میانگین زیر ۱۰ ثانیه)
+        const DEFAULT_TEACHER_PIN = "1005";
+
+        // =========================================================================
+        // ۱. بانک جامع ۱۰۰ سوالی سطح متوسط (۱۰ مبحث × ۱۰ سوال هم‌سطح = ۱۰۰ سوال)
+        // هر دانش‌آموز به صورت تصادفی از هر مبحث ۱ سوال دریافت می‌کند (مجموعاً ۱۰ سوال)
+        // =========================================================================
+        const QUESTION_BANK_BY_GROUP = [
+            // --- مبحث ۱: قوانین توان و پایه مشترک (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>27<sup>2</sup> × 9<sup>3</sup></span><span>3<sup>8</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">3<sup>2</sup></span>`, `<span class="math-expr">3<sup>4</sup></span>`, `<span class="math-expr">3<sup>6</sup></span>`, `<span class="math-expr">27</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>16<sup>3</sup> × 8<sup>2</sup></span><span>2<sup>14</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">8</span>`, `<span class="math-expr">16</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">32</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `ساده‌شده عبارت <span class="math-expr"><span class="math-frac"><span>25<sup>4</sup> × 125<sup>2</sup></span><span>5<sup>11</sup></span></span></span> برابر با کدام گزینه است؟`,
+                    options: [`<span class="math-expr">25</span>`, `<span class="math-expr">125</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">625</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-frac"><span>4<sup>5</sup> × 32<sup>2</sup></span><span>8<sup>6</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">2</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">16</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `اگر <span class="math-expr">A = <span class="math-frac"><span>9<sup>4</sup> × 81<sup>2</sup></span><span>27<sup>4</sup></span></span></span> باشد، مقدار <span class="math-expr">A</span> کدام است؟`,
+                    options: [`<span class="math-expr">9</span>`, `<span class="math-expr">81</span>`, `<span class="math-expr">27</span>`, `<span class="math-expr">243</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>2<sup>7</sup> + 2<sup>7</sup> + 2<sup>7</sup> + 2<sup>7</sup></span><span>4<sup>4</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">2</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">1</span>`, `<span class="math-expr">8</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل <span class="math-expr"><span class="math-frac"><span>3<sup>5</sup> + 3<sup>5</sup> + 3<sup>5</sup></span><span>9<sup>2</sup></span></span></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">3</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">27</span>`, `<span class="math-expr">1</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>6<sup>5</sup> × 4<sup>3</sup></span><span>3<sup>5</sup> × 2<sup>10</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">3</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `ساده‌شده عبارت <span class="math-expr"><span class="math-frac"><span>12<sup>4</sup> × 3<sup>2</sup></span><span>6<sup>4</sup> × 2<sup>3</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">18</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">12</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "قوانین توان و پایه مشترک",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>49<sup>3</sup> × 7<sup>4</sup></span><span>343<sup>3</sup></span></span></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">7</span>`, `<span class="math-expr">49</span>`, `<span class="math-expr">343</span>`],
+                    correctIndex: 1
+                }
+            ],
+
+            // --- مبحث ۲: توان منفی و کسرها (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>2<sup>-3</sup> + 4<sup>-1</sup></span><span>2<sup>-2</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr"><span class="math-frac"><span>3</span><span>2</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>2</span></span></span>`],
+                    correctIndex: 2
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `مقدار عددی <span class="math-expr"><span class="math-frac"><span>3<sup>-2</sup> + 9<sup>-1</sup></span><span>3<sup>-3</sup></span></span></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">6</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">2</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل عبارت <span class="math-expr">(2<sup>-1</sup> + 3<sup>-1</sup>) × 6<sup>1</sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">5</span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">1</span>`, `<span class="math-expr">12</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل <span class="math-expr">(5<sup>0</sup> - 2<sup>-2</sup>)<sup>-1</sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span>3</span><span>4</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>4</span><span>3</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>4</span></span></span>`, `<span class="math-expr">4</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-frac"><span>2<sup>-4</sup> × 8<sup>2</sup></span><span>4<sup>-1</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">16</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">32</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل <span class="math-expr">(<span class="math-frac"><span>2</span><span>3</span></span>)<sup>-2</sup> - (<span class="math-frac"><span>1</span><span>2</span></span>)<sup>-2</sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">-<span class="math-frac"><span>7</span><span>4</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>7</span><span>4</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>5</span><span>4</span></span></span>`, `<span class="math-expr">-<span class="math-frac"><span>5</span><span>4</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `ساده‌شده عبارت <span class="math-expr"><span class="math-frac"><span>5<sup>-2</sup> + 5<sup>-2</sup> + 5<sup>-2</sup> + 5<sup>-2</sup> + 5<sup>-2</sup></span><span>5<sup>-1</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>5</span></span></span>`, `<span class="math-expr">25</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل <span class="math-expr">(4<sup>-1</sup> + 2<sup>-2</sup>)<sup>-3</sup></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">8</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>8</span></span></span>`, `<span class="math-expr">16</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-frac"><span>10<sup>-3</sup> × 100<sup>2</sup></span><span>10<sup>-1</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">100</span>`, `<span class="math-expr">10</span>`, `<span class="math-expr">1000</span>`, `<span class="math-expr">1</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان منفی و کسر",
+                    text: `حاصل <span class="math-expr">(3<sup>-1</sup> - 4<sup>-1</sup>)<sup>-1</sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">12</span>`, `<span class="math-expr">-12</span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>12</span></span></span>`, `<span class="math-expr">7</span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۳: محاسبات با نماد علمی (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `حاصل <span class="math-expr">(6 × 10<sup>-4</sup>) × (3 × 10<sup>7</sup>) ÷ (9 × 10<sup>2</sup>)</span> به صورت نماد علمی کدام است؟`,
+                    options: [`<span class="math-expr">2 × 10<sup>1</sup></span>`, `<span class="math-expr">2 × 10<sup>2</sup></span>`, `<span class="math-expr">2 × 10<sup>0</sup></span>`, `<span class="math-expr">20 × 10<sup>0</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `نماد علمی حاصل عبارت <span class="math-expr">(4.5 × 10<sup>-5</sup>) × (4 × 10<sup>9</sup>)</span> کدام است؟`,
+                    options: [`<span class="math-expr">1.8 × 10<sup>5</sup></span>`, `<span class="math-expr">18 × 10<sup>4</sup></span>`, `<span class="math-expr">1.8 × 10<sup>4</sup></span>`, `<span class="math-expr">1.8 × 10<sup>-4</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `حاصل <span class="math-expr">(3.2 × 10<sup>6</sup>) + (8 × 10<sup>5</sup>)</span> به صورت نماد علمی کدام است؟`,
+                    options: [`<span class="math-expr">4 × 10<sup>6</sup></span>`, `<span class="math-expr">1.12 × 10<sup>6</sup></span>`, `<span class="math-expr">4 × 10<sup>11</sup></span>`, `<span class="math-expr">11.2 × 10<sup>5</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `حاصل تقسیم <span class="math-expr"><span class="math-frac"><span>2.4 × 10<sup>-3</sup></span><span>8 × 10<sup>-7</sup></span></span></span> به صورت نماد علمی کدام است؟`,
+                    options: [`<span class="math-expr">3 × 10<sup>3</sup></span>`, `<span class="math-expr">3 × 10<sup>4</sup></span>`, `<span class="math-expr">0.3 × 10<sup>4</sup></span>`, `<span class="math-expr">3 × 10<sup>-10</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `نماد علمی عدد <span class="math-expr">0.000072 × 10<sup>11</sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">7.2 × 10<sup>6</sup></span>`, `<span class="math-expr">7.2 × 10<sup>7</sup></span>`, `<span class="math-expr">72 × 10<sup>5</sup></span>`, `<span class="math-expr">7.2 × 10<sup>16</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `حاصل <span class="math-expr">(5 × 10<sup>-4</sup>)<sup>2</sup></span> به صورت نماد علمی کدام است؟`,
+                    options: [`<span class="math-expr">2.5 × 10<sup>-7</sup></span>`, `<span class="math-expr">25 × 10<sup>-8</sup></span>`, `<span class="math-expr">2.5 × 10<sup>-8</sup></span>`, `<span class="math-expr">5 × 10<sup>-8</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `حاصل <span class="math-expr">(6.5 × 10<sup>-4</sup>) - (1.5 × 10<sup>-4</sup>)</span> به صورت نماد علمی کدام است؟`,
+                    options: [`<span class="math-expr">5 × 10<sup>-4</sup></span>`, `<span class="math-expr">5 × 10<sup>0</sup></span>`, `<span class="math-expr">5 × 10<sup>-8</sup></span>`, `<span class="math-expr">0.5 × 10<sup>-3</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `اگر <span class="math-expr">A = 3 × 10<sup>4</sup></span> و <span class="math-expr">B = 5 × 10<sup>3</sup></span> باشد، نماد علمی <span class="math-expr">A + B</span> کدام است؟`,
+                    options: [`<span class="math-expr">3.5 × 10<sup>4</sup></span>`, `<span class="math-expr">8 × 10<sup>7</sup></span>`, `<span class="math-expr">8 × 10<sup>4</sup></span>`, `<span class="math-expr">3.5 × 10<sup>3</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `نماد علمی عبارت <span class="math-expr"><span class="math-frac"><span>3.6 × 10<sup>5</sup></span><span>1.2 × 10<sup>-2</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">3 × 10<sup>7</sup></span>`, `<span class="math-expr">3 × 10<sup>3</sup></span>`, `<span class="math-expr">0.3 × 10<sup>7</sup></span>`, `<span class="math-expr">3 × 10<sup>-7</sup></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "محاسبات با نماد علمی",
+                    text: `نماد علمی عدد <span class="math-expr">480000 × 10<sup>-9</sup></span> برابر کدام است؟`,
+                    options: [`<span class="math-expr">4.8 × 10<sup>-4</sup></span>`, `<span class="math-expr">4.8 × 10<sup>-5</sup></span>`, `<span class="math-expr">48 × 10<sup>-5</sup></span>`, `<span class="math-expr">4.8 × 10<sup>-14</sup></span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۴: ریشه دوم و سوم ترکیبی (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">121</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-125</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">36</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">12</span>`, `<span class="math-expr">22</span>`, `<span class="math-expr">10</span>`, `<span class="math-expr">16</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">144</span></span> + <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-64</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">49</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">15</span>`, `<span class="math-expr">5</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">216</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-27</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">81</span></span></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">18</span>`, `<span class="math-expr">12</span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">15</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">169</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">64</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-8</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">11</span>`, `<span class="math-expr">7</span>`, `<span class="math-expr">15</span>`, `<span class="math-expr">9</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `مقدار <span class="math-expr"><span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-1</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">196</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">125</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">8</span>`, `<span class="math-expr">10</span>`, `<span class="math-expr">18</span>`, `<span class="math-expr">6</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">0.25</span></span> + <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-0.008</span></span></span> برابر کدام است؟`,
+                    options: [`<span class="math-expr">0.3</span>`, `<span class="math-expr">0.7</span>`, `<span class="math-expr">0.03</span>`, `<span class="math-expr">-0.3</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over"><span class="math-frac"><span>25</span><span>4</span></span></span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-<span class="math-frac"><span>27</span><span>8</span></span></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">4</span>`, `<span class="math-expr">1</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">3</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">13 + <span class="math-sqrt">√<span class="math-sqrt-over">9</span></span></span></span> + <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-27</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">1</span>`, `<span class="math-expr">7</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">-1</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">30 - <span class="math-sqrt">√<span class="math-sqrt-over">9</span></span></span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">64</span></span></span> برابر کدام عدد است؟`,
+                    options: [`<span class="math-expr">11</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">13</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه دوم و سوم ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">225</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">343</span></span> - <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-64</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">12</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">16</span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۵: جمع و تفریق رادیکال‌ها (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `ساده‌شده عبارت <span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">27</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">75</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">12</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">72</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">32</span></span> + <span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">8</span></span></span></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">6<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">8<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `ساده‌شده عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">80</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">20</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">45</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">7<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `حاصل <span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">28</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">63</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span> برابر کدام است؟`,
+                    options: [`<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `ساده‌شده عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">98</span></span> - 2<span class="math-sqrt">√<span class="math-sqrt-over">18</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">50</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">6<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">8<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">12<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">108</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">48</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `ساده‌شده عبارت <span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">45</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">125</span></span> - 4<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">7<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">9<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">24</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">54</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">96</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">0</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `ساده‌شده <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">112</span></span> - 2<span class="math-sqrt">√<span class="math-sqrt-over">28</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">63</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "جمع و تفریق رادیکال‌ها",
+                    text: `حاصل <span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">32</span></span> - 2<span class="math-sqrt">√<span class="math-sqrt-over">50</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۶: ضرب و ساده‌سازی رادیکال‌ها (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل ضرب <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">18</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">50</span></span></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">15</span>`, `<span class="math-expr">30</span>`, `<span class="math-expr">45</span>`, `<span class="math-expr">90</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل ضرب <span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span> × 3<span class="math-sqrt">√<span class="math-sqrt-over">24</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">72</span>`, `<span class="math-expr">36</span>`, `<span class="math-expr">144</span>`, `<span class="math-expr">48</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">20</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">45</span></span></span> برابر کدام عدد است؟`,
+                    options: [`<span class="math-expr">30</span>`, `<span class="math-expr">15</span>`, `<span class="math-expr">60</span>`, `<span class="math-expr">25</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `مقدار عبارت <span class="math-expr">(2<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span>)<sup>2</sup> - (3<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span>)<sup>2</sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">2</span>`, `<span class="math-expr">38</span>`, `<span class="math-expr">-2</span>`, `<span class="math-expr">4</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">27</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">48</span></span></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">36</span>`, `<span class="math-expr">18</span>`, `<span class="math-expr">24</span>`, `<span class="math-expr">72</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل ضرب <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">8</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">32</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">16</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">32</span>`, `<span class="math-expr">64</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">3</span></span> (<span class="math-sqrt">√<span class="math-sqrt-over">12</span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">27</span></span>)</span> برابر کدام عدد است؟`,
+                    options: [`<span class="math-expr">15</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">18</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">2</span></span> (<span class="math-sqrt">√<span class="math-sqrt-over">32</span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">8</span></span>)</span> کدام است؟`,
+                    options: [`<span class="math-expr">4</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">12</span>`, `<span class="math-expr">2</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل ضرب <span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">28</span></span></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">56</span>`, `<span class="math-expr">28</span>`, `<span class="math-expr">14</span>`, `<span class="math-expr">112</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ضرب و ساده‌سازی رادیکال‌ها",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">75</span></span> × <span class="math-sqrt">√<span class="math-sqrt-over">12</span></span></span><span><span class="math-sqrt">√<span class="math-sqrt-over">25</span></span></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">6</span>`, `<span class="math-expr">30</span>`, `<span class="math-expr">15</span>`, `<span class="math-expr">5</span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۷: گویا کردن مخرج کسرهای رادیکالی (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `پس از گویا کردن مخرج کسر <span class="math-expr"><span class="math-frac"><span>10</span><span>2<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span></span></span>، ساده‌شده آن کدام است؟`,
+                    options: [`<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span><span>2</span></span></span>`],
+                    correctIndex: 2
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `کسر <span class="math-expr"><span class="math-frac"><span>12</span><span>3<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span></span></span> پس از گویا کردن و ساده‌سازی برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">6<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `ساده‌شده کسر <span class="math-expr"><span class="math-frac"><span>18</span><span>2<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span></span></span> پس از گویا کردن مخرج کدام است؟`,
+                    options: [`<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">9<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">6<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `کسر <span class="math-expr"><span class="math-frac"><span>14</span><span><span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span></span></span> پس از گویا کردن مخرج برابر با کدام است؟`,
+                    options: [`<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr">7<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">14<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>6</span><span><span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">8</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">8<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>15</span><span><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span></span> - <span class="math-sqrt">√<span class="math-sqrt-over">20</span></span></span> برابر کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `کسر <span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">18</span></span></span><span><span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span></span></span> پس از گویا کردن مخرج کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `ساده‌شده <span class="math-expr"><span class="math-frac"><span>24</span><span>4<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span></span></span> پس از گویا کردن مخرج کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">6<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`, `<span class="math-expr">2<span class="math-sqrt">√<span class="math-sqrt-over">6</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-frac"><span>9</span><span><span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span></span> + <span class="math-sqrt">√<span class="math-sqrt-over">12</span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">3<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">7<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`, `<span class="math-expr">4<span class="math-sqrt">√<span class="math-sqrt-over">3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "گویا کردن مخرج کسر",
+                    text: `کسر <span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">10</span></span></span><span>5<span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span></span></span> پس از گویا کردن مخرج برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span><span>5</span></span></span>`, `<span class="math-expr">5<span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">5</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">2</span></span></span><span>5</span></span></span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۸: معادلات توان‌دار (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">4<sup>x + 1</sup> = 8<sup>x - 1</sup></span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">3</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">4</span>`],
+                    correctIndex: 1
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">9<sup>x - 1</sup> = 27<sup>x - 2</sup></span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">4</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">5</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `در معادله <span class="math-expr">2<sup>3x - 2</sup> = 16<sup>x - 2</sup></span>، مقدار <span class="math-expr">x</span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">6</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">3</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">5<sup>2x + 1</sup> = 125<sup>x - 1</sup></span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">4</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">5</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">3<sup>2x - 3</sup> = <span class="math-frac"><span>1</span><span>27</span></span></span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">0</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">-3</span>`, `<span class="math-expr">1</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `در معادله <span class="math-expr">4<sup>2x - 1</sup> = 32</span>، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span>7</span><span>4</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>5</span><span>4</span></span></span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">3</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">7<sup>x + 2</sup> = 49<sup>2x - 1</sup></span> باشد، مقدار <span class="math-expr">x</span> برابر با کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span>4</span><span>3</span></span></span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr"><span class="math-frac"><span>3</span><span>4</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">2<sup>x</sup> + 2<sup>x</sup> = 64</span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">5</span>`, `<span class="math-expr">6</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">3</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">3<sup>x</sup> + 3<sup>x</sup> + 3<sup>x</sup> = 81</span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">3</span>`, `<span class="math-expr">4</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">5</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "معادلات توان‌دار",
+                    text: `اگر <span class="math-expr">(<span class="math-frac"><span>2</span><span>3</span></span>)<sup>x - 1</sup> = <span class="math-frac"><span>9</span><span>4</span></span></span> باشد، مقدار <span class="math-expr">x</span> کدام است؟`,
+                    options: [`<span class="math-expr">-1</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">-2</span>`, `<span class="math-expr">2</span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۹: ریشه زوج و قدر مطلق (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">x &lt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">9x<sup>2</sup></span></span> + 5x</span> کدام است؟`,
+                    options: [`<span class="math-expr">8x</span>`, `<span class="math-expr">-8x</span>`, `<span class="math-expr">2x</span>`, `<span class="math-expr">-2x</span>`],
+                    correctIndex: 2
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">a &lt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">16a<sup>2</sup></span></span> + 3a</span> کدام است؟`,
+                    options: [`<span class="math-expr">-a</span>`, `<span class="math-expr">7a</span>`, `<span class="math-expr">a</span>`, `<span class="math-expr">-7a</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">x &lt; 0</span> باشد، ساده‌شده عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">25x<sup>2</sup></span></span> - 2x</span> کدام است؟`,
+                    options: [`<span class="math-expr">-7x</span>`, `<span class="math-expr">3x</span>`, `<span class="math-expr">7x</span>`, `<span class="math-expr">-3x</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">m &lt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">4m<sup>2</sup></span></span> + <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">8m<sup>3</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">0</span>`, `<span class="math-expr">4m</span>`, `<span class="math-expr">-4m</span>`, `<span class="math-expr">2m</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">x &lt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">36x<sup>2</sup></span></span> + <span class="math-sqrt"><sup>3</sup>√<span class="math-sqrt-over">-27x<sup>3</sup></span></span></span> کدام است؟`,
+                    options: [`<span class="math-expr">-9x</span>`, `<span class="math-expr">-3x</span>`, `<span class="math-expr">3x</span>`, `<span class="math-expr">9x</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">x &gt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">49x<sup>2</sup></span></span> - 4x</span> کدام است؟`,
+                    options: [`<span class="math-expr">3x</span>`, `<span class="math-expr">-11x</span>`, `<span class="math-expr">11x</span>`, `<span class="math-expr">-3x</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">(3 - <span class="math-sqrt">√<span class="math-sqrt-over">10</span></span>)<sup>2</sup></span></span></span> برابر با کدام گزینه است؟`,
+                    options: [`<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">10</span></span> - 3</span>`, `<span class="math-expr">3 - <span class="math-sqrt">√<span class="math-sqrt-over">10</span></span></span>`, `<span class="math-expr">3 + <span class="math-sqrt">√<span class="math-sqrt-over">10</span></span></span>`, `<span class="math-expr">1</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `حاصل عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">(<span class="math-sqrt">√<span class="math-sqrt-over">7</span></span> - 3)<sup>2</sup></span></span></span> برابر با کدام گزینه است؟`,
+                    options: [`<span class="math-expr">3 - <span class="math-sqrt">√<span class="math-sqrt-over">7</span></span></span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">7</span></span> - 3</span>`, `<span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">7</span></span> + 3</span>`, `<span class="math-expr">-2</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">a &lt; 0</span> باشد، حاصل <span class="math-expr"><span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-over">25a<sup>2</sup></span></span></span><span>a</span></span></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">-5</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">-5a</span>`, `<span class="math-expr">5a</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "ریشه زوج و قدر مطلق",
+                    text: `اگر <span class="math-expr">x &lt; 2</span> باشد، ساده‌شده عبارت <span class="math-expr"><span class="math-sqrt">√<span class="math-sqrt-over">(x - 2)<sup>2</sup></span></span> + x</span> کدام است؟`,
+                    options: [`<span class="math-expr">2</span>`, `<span class="math-expr">2x - 2</span>`, `<span class="math-expr">-2</span>`, `<span class="math-expr">2x + 2</span>`],
+                    correctIndex: 0
+                }
+            ],
+
+            // --- مبحث ۱۰: توان‌های کسری و ترکیبی (۱۰ سوال هم‌سطح) ---
+            [
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr">27<sup><span class="math-frac"><span>2</span><span>3</span></span></sup> + 8<sup><span class="math-frac"><span>1</span><span>3</span></span></sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">11</span>`, `<span class="math-expr">8</span>`, `<span class="math-expr">15</span>`, `<span class="math-expr">18</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr">32<sup><span class="math-frac"><span>2</span><span>5</span></span></sup> + 9<sup><span class="math-frac"><span>1</span><span>2</span></span></sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">7</span>`, `<span class="math-expr">11</span>`, `<span class="math-expr">5</span>`, `<span class="math-expr">13</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr">64<sup><span class="math-frac"><span>1</span><span>2</span></span></sup> - 64<sup><span class="math-frac"><span>1</span><span>3</span></span></sup></span> برابر با کدام عدد است؟`,
+                    options: [`<span class="math-expr">4</span>`, `<span class="math-expr">2</span>`, `<span class="math-expr">12</span>`, `<span class="math-expr">0</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عددی <span class="math-expr">16<sup><span class="math-frac"><span>3</span><span>4</span></span></sup> - 25<sup><span class="math-frac"><span>1</span><span>2</span></span></sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">3</span>`, `<span class="math-expr">7</span>`, `<span class="math-expr">13</span>`, `<span class="math-expr">1</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr">81<sup><span class="math-frac"><span>3</span><span>4</span></span></sup> ÷ 9<sup><span class="math-frac"><span>1</span><span>2</span></span></sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr">9</span>`, `<span class="math-expr">3</span>`, `<span class="math-expr">27</span>`, `<span class="math-expr">6</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr">125<sup><span class="math-frac"><span>2</span><span>3</span></span></sup> - 4<sup><span class="math-frac"><span>3</span><span>2</span></span></sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">17</span>`, `<span class="math-expr">19</span>`, `<span class="math-expr">33</span>`, `<span class="math-expr">13</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `حاصل <span class="math-expr">(27<sup>-1</sup>)<sup><span class="math-frac"><span>2</span><span>3</span></span></sup></span> برابر کدام گزینه است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span>1</span><span>9</span></span></span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">-9</span>`, `<span class="math-expr"><span class="math-frac"><span>1</span><span>3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr">100<sup><span class="math-frac"><span>3</span><span>2</span></span></sup> ÷ 10<sup>2</sup></span> کدام است؟`,
+                    options: [`<span class="math-expr">10</span>`, `<span class="math-expr">100</span>`, `<span class="math-expr">1</span>`, `<span class="math-expr">1000</span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `حاصل عبارت <span class="math-expr">(<span class="math-frac"><span>8</span><span>27</span></span>)<sup>-<span class="math-frac"><span>2</span><span>3</span></span></sup></span> کدام است؟`,
+                    options: [`<span class="math-expr"><span class="math-frac"><span>9</span><span>4</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>4</span><span>9</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>3</span><span>2</span></span></span>`, `<span class="math-expr"><span class="math-frac"><span>2</span><span>3</span></span></span>`],
+                    correctIndex: 0
+                },
+                {
+                    topic: "توان‌های کسری و ترکیبی",
+                    text: `مقدار عبارت <span class="math-expr">49<sup><span class="math-frac"><span>1</span><span>2</span></span></sup> + 8<sup><span class="math-frac"><span>2</span><span>3</span></span></sup></span> برابر کدام عدد است؟`,
+                    options: [`<span class="math-expr">11</span>`, `<span class="math-expr">9</span>`, `<span class="math-expr">13</span>`, `<span class="math-expr">15</span>`],
+                    correctIndex: 0
+                }
+            ]
+        ];
+
+        // =========================================================================
+        // ۲. متغیرهای وضعیت برنامه (State)
+        // =========================================================================
+        const STORAGE_KEY = 'math9_ch4_exam_antifraud100_records_ghezal';
+        const SHEET_URL_STORAGE_KEY = 'math9_ch4_google_sheet_url';
+        const TEACHER_PIN_STORAGE_KEY = 'math9_ch4_teacher_pin_medium45';
+        const SUBMITTED_LOCK_KEY = 'math9_ch4_submitted_lock_antifraud100';
+
+        let activeQuestions = [];   // ۱۰ سوال تصادفی و شخصی‌سازی‌شده برای دانش‌آموز جاری
+        let currentStudent = { name: '', className: '' };
+        let currentQuestionIdx = 0;
+        let userAnswers = [];
+        let timerInterval = null;
+        let remainingSeconds = EXAM_DURATION_SECONDS;
+        let questionRemainingSeconds = PER_QUESTION_SECONDS;
+        let questionTimeSpent = []; // ثبت زمان صرف‌شده برای هر سوال جهت تشخیص سرعت غیرعادی
+        let tabSwitchCount = 0;
+        let isExamActive = false;
+        let lastLeaveTimestamp = 0;
+        let previousView = 'view-login';
+        let lastSubmissionPayload = null;
+        let isTeacherUnlocked = false;
+
+        // تابع بُر زدن تصادفی آرایه (الگوریتم Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = array.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ساخت آزمون اختصاصی و تصادفی برای هر دانش‌آموز (۱ سوال از هر مبحث + جابه‌جایی ترتیب سوالات و گزینه‌ها)
+        function generateRandomizedExam() {
+            const pickedQuestions = QUESTION_BANK_BY_GROUP.map((group) => {
+                const randomIndex = Math.floor(Math.random() * group.length);
+                const selectedQ = group[randomIndex];
+
+                // بُر زدن گزینه‌های هر سوال با حفظ ایندکس گزینه صحیح
+                const indexedOptions = selectedQ.options.map((optHtml, idx) => ({
+                    html: optHtml,
+                    isCorrect: idx === selectedQ.correctIndex
+                }));
+                const shuffledOptions = shuffleArray(indexedOptions);
+                const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+
+                return {
+                    topic: selectedQ.topic,
+                    text: selectedQ.text,
+                    options: shuffledOptions.map(o => o.html),
+                    correctIndex: newCorrectIndex
+                };
+            });
+
+            // بُر زدن ترتیب نهایی ۱۰ سوال
+            return shuffleArray(pickedQuestions);
+        }
+
+        // =========================================================================
+        // ۳. مدیریت ذخیره‌سازی نمرات و تنظیمات در localStorage
+        // =========================================================================
+        function getActiveGoogleSheetUrl() {
+            const savedUrl = (localStorage.getItem(SHEET_URL_STORAGE_KEY) || '').trim();
+            if (savedUrl && savedUrl !== 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                return savedUrl;
+            }
+            if (GOOGLE_SHEET_WEB_APP_URL && GOOGLE_SHEET_WEB_APP_URL !== 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                return GOOGLE_SHEET_WEB_APP_URL.trim();
+            }
+            return '';
+        }
+
+        function getTeacherPin() {
+            return (localStorage.getItem(TEACHER_PIN_STORAGE_KEY) || DEFAULT_TEACHER_PIN).trim();
+        }
+
+        function getRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Error reading storage:', e);
+                return [];
+            }
+        }
+
+        function saveRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                updateRecordsBadge();
+            } catch (e) {
+                console.error('Error saving storage:', e);
+            }
+        }
+
+        function updateRecordsBadge() {
+            const count = getRecords().length;
+            const badge = document.getElementById('records-badge');
+            if (badge) {
+                badge.textContent = toPersianDigits(count);
+            }
+        }
+
+        function toPersianDigits(input) {
+            const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return String(input).replace(/\d/g, d => persian[d]);
+        }
+
+        function formatDuration(sec) {
+            const safeSec = Math.max(0, Math.floor(sec));
+            const m = Math.floor(safeSec / 60);
+            const s = safeSec % 60;
+            const mm = m < 10 ? '0' + m : '' + m;
+            const ss = s < 10 ? '0' + s : '' + s;
+            return toPersianDigits(`${mm}:${ss}`);
+        }
+
+        // =========================================================================
+        // ۴. مدیریت جابه‌جایی بین نماها (Views)
+        // =========================================================================
+        function showView(viewId) {
+            const views = ['view-login', 'view-exam', 'view-result', 'view-teacher'];
+            views.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (id === viewId) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // ۵. منطق شروع و اجرای آزمون (۴۵ دقیقه تایمر معکوس)
+        // =========================================================================
+        function startExam(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+
+            const nameInput = document.getElementById('student-name');
+            const classInput = document.getElementById('student-class');
+            const errorEl = document.getElementById('name-error');
+
+            const trimmedName = (nameInput ? nameInput.value : '').trim();
+            if (!trimmedName) {
+                if (errorEl) errorEl.classList.remove('hidden');
+                if (nameInput) nameInput.focus();
+                return;
+            }
+            if (errorEl) errorEl.classList.add('hidden');
+
+            const trimmedClass = (classInput ? classInput.value : '').trim() || 'ثبت نشده';
+            const studentLockId = `${trimmedName}|${trimmedClass}`;
+            let previousLocks = [];
+            try {
+                previousLocks = JSON.parse(localStorage.getItem(SUBMITTED_LOCK_KEY) || '[]');
+            } catch (err) {
+                previousLocks = [];
+            }
+
+            if (Array.isArray(previousLocks) && previousLocks.includes(studentLockId)) {
+                openModal({
+                    title: 'سابقه شرکت قبلی در این مرورگر',
+                    body: `آزمون برای «${trimmedName}» قبلاً در این مرورگر ثبت شده است. آیا مطمئن هستید که می‌خواهید مجدداً آزمون را شروع کنید؟`,
+                    confirmText: 'بله، شروع مجدد',
+                    confirmColor: 'bg-amber-600 hover:bg-amber-700',
+                    onConfirm: () => {
+                        closeModal();
+                        proceedStartExam(trimmedName, trimmedClass);
+                    }
+                });
+                return;
+            }
+
+            proceedStartExam(trimmedName, trimmedClass);
+        }
+
+        function proceedStartExam(trimmedName, trimmedClass) {
+            try {
+                // تولید ۱۰ سوال کاملاً تصادفی و منحصربه‌فرد برای این دانش‌آموز
+                activeQuestions = generateRandomizedExam();
+
+                currentStudent = {
+                    name: trimmedName,
+                    className: trimmedClass
+                };
+
+                currentQuestionIdx = 0;
+                userAnswers = new Array(activeQuestions.length).fill(null);
+                questionTimeSpent = new Array(activeQuestions.length).fill(0);
+                remainingSeconds = EXAM_DURATION_SECONDS;
+                questionRemainingSeconds = PER_QUESTION_SECONDS;
+                tabSwitchCount = 0;
+                isExamActive = true;
+                lastLeaveTimestamp = 0;
+
+                updateCheatBadge();
+                renderWatermark(currentStudent.name, currentStudent.className);
+
+                const studentInfoEl = document.getElementById('exam-student-info');
+                if (studentInfoEl) {
+                    studentInfoEl.textContent = `دانش‌آموز: ${currentStudent.name} (${currentStudent.className})`;
+                }
+
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+
+                const timerEl = document.getElementById('exam-timer');
+                const timerBox = document.getElementById('timer-box');
+                const qTimerEl = document.getElementById('question-timer');
+                const qTimerBox = document.getElementById('question-timer-box');
+
+                if (timerBox) {
+                    timerBox.className = 'flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors';
+                }
+                if (qTimerBox) {
+                    qTimerBox.className = 'flex items-center gap-1.5 bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors';
+                }
+                if (timerEl) timerEl.textContent = formatDuration(remainingSeconds);
+                if (qTimerEl) qTimerEl.textContent = formatDuration(questionRemainingSeconds);
+
+                timerInterval = setInterval(() => {
+                    remainingSeconds--;
+                    questionRemainingSeconds--;
+                    if (questionTimeSpent[currentQuestionIdx] !== undefined) {
+                        questionTimeSpent[currentQuestionIdx]++;
+                    }
+
+                    if (timerEl) {
+                        timerEl.textContent = formatDuration(Math.max(0, remainingSeconds));
+                    }
+                    if (qTimerEl) {
+                        qTimerEl.textContent = formatDuration(Math.max(0, questionRemainingSeconds));
+                    }
+
+                    // هشدار ۵ دقیقه پایانی کل آزمون
+                    if (remainingSeconds <= 300 && remainingSeconds > 0 && timerBox) {
+                        timerBox.className = 'flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-300 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm animate-pulse';
+                    }
+
+                    // هشدار ۳۰ ثانیه پایانی سوال فعلی
+                    if (questionRemainingSeconds <= 30 && questionRemainingSeconds > 0 && qTimerBox) {
+                        qTimerBox.className = 'flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-300 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm animate-pulse';
+                    }
+
+                    // اتمام کل زمان ۴۰ دقیقه
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        finalizeExam('اتمام زمان کل آزمون');
+                        return;
+                    }
+
+                    // اتمام زمان ۴ دقیقه‌ای سوال جاری -> انتقال اجباری به سوال بعد
+                    if (questionRemainingSeconds <= 0) {
+                        if (currentQuestionIdx < activeQuestions.length - 1) {
+                            currentQuestionIdx++;
+                            resetQuestionTimer();
+                            renderQuestion();
+                        } else {
+                            clearInterval(timerInterval);
+                            timerInterval = null;
+                            finalizeExam('اتمام زمان آخرین سوال');
+                        }
+                    }
+                }, 1000);
+
+                renderQuestionPills();
+                renderQuestion();
+                previousView = 'view-exam';
+                showView('view-exam');
+            } catch (err) {
+                console.error('Error starting exam:', err);
+                openModal({
+                    title: 'خطا در شروع آزمون',
+                    body: 'هنگام شروع آزمون خطایی رخ داد. لطفاً صفحه را یک بار تازه (Refresh) کرده و دوباره تلاش کنید.',
+                    confirmText: 'باشه',
+                    hideCancel: true,
+                    onConfirm: () => closeModal()
+                });
+            }
+        }
+
+        // ایجاد واترمارک پویا شامل نام، کلاس و کد جلسه در پس‌زمینه کادر سوالات
+        function renderWatermark(studentName, studentClass) {
+            const layer = document.getElementById('question-watermark-layer');
+            if (!layer) return;
+            const sessionCode = Math.floor(1000 + Math.random() * 9000);
+            const label = `${escapeHtml(studentName)} (${escapeHtml(studentClass)}) • کد: ${toPersianDigits(sessionCode)}`;
+            let html = '';
+            for (let i = 0; i < 12; i++) {
+                html += `<span>${label}</span>`;
+            }
+            layer.innerHTML = html;
+        }
+
+        function resetQuestionTimer() {
+            questionRemainingSeconds = PER_QUESTION_SECONDS;
+            const qTimerEl = document.getElementById('question-timer');
+            const qTimerBox = document.getElementById('question-timer-box');
+            if (qTimerEl) qTimerEl.textContent = formatDuration(questionRemainingSeconds);
+            if (qTimerBox) {
+                qTimerBox.className = 'flex items-center gap-1.5 bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-colors';
+            }
+        }
+
+        function updateCheatBadge() {
+            const badge = document.getElementById('cheat-counter-badge');
+            if (!badge) return;
+            badge.textContent = `خروج از صفحه: ${toPersianDigits(tabSwitchCount)} از ${toPersianDigits(MAX_TAB_SWITCHES)}`;
+            if (tabSwitchCount === 0) {
+                badge.className = 'text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl';
+            } else if (tabSwitchCount < MAX_TAB_SWITCHES) {
+                badge.className = 'text-xs font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1.5 rounded-xl animate-pulse';
+            } else {
+                badge.className = 'text-xs font-extrabold text-rose-800 bg-rose-100 border border-rose-300 px-2.5 py-1.5 rounded-xl';
+            }
+        }
+
+        // سیستم تشخیص خروج از صفحه آزمون / تعویض برنامه (Anti-Tab Switch)
+        function handleVisibilityOrBlur() {
+            if (!isExamActive) return;
+            const now = Date.now();
+            // جلوگیری از شمارش تکراری در کمتر از ۲ ثانیه
+            if (now - lastLeaveTimestamp < 2000) return;
+            lastLeaveTimestamp = now;
+
+            tabSwitchCount++;
+            updateCheatBadge();
+
+            if (tabSwitchCount >= MAX_TAB_SWITCHES) {
+                finalizeExam(`خاتمه خودکار به دلیل ${MAX_TAB_SWITCHES} بار خروج از صفحه`);
+            } else {
+                openModal({
+                    title: `⚠️ هشدار امنیتی (${toPersianDigits(tabSwitchCount)} از ${toPersianDigits(MAX_TAB_SWITCHES)})`,
+                    body: `شما از صفحه آزمون خارج شدید یا برنامه دیگری را باز کردید! این مورد در گزارش دبیر ثبت شد. در صورت تکرار (${toPersianDigits(MAX_TAB_SWITCHES - tabSwitchCount)} بار دیگر)، آزمون شما به صورت خودکار پایان می‌یابد.`,
+                    confirmText: 'متوجه شدم، ادامه آزمون',
+                    confirmColor: 'bg-rose-600 hover:bg-rose-700',
+                    hideCancel: true,
+                    onConfirm: () => closeModal()
+                });
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isExamActive) {
+                handleVisibilityOrBlur();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (isExamActive) {
+                handleVisibilityOrBlur();
+            }
+        });
+
+        // مسدود کردن کلیک راست و کلیدهای کپی در حین آزمون
+        document.addEventListener('contextmenu', (e) => {
+            if (isExamActive) e.preventDefault();
+        });
+        document.addEventListener('copy', (e) => {
+            if (isExamActive) e.preventDefault();
+        });
+
+        function renderQuestionPills() {
+            const container = document.getElementById('question-pills');
+            if (!container) return;
+            container.innerHTML = '';
+
+            activeQuestions.forEach((_, idx) => {
+                const isCurrent = idx === currentQuestionIdx;
+                const isPassed = idx < currentQuestionIdx;
+
+                let btnClass = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs sm:text-sm font-extrabold border select-none ';
+                if (isCurrent) {
+                    btnClass += 'bg-navy-900 text-white border-navy-900 ring-2 ring-emerald-400';
+                } else if (isPassed) {
+                    btnClass += 'bg-emerald-100 text-emerald-900 border-emerald-300 opacity-75';
+                } else {
+                    btnClass += 'bg-navy-50 text-navy-400 border-navy-200';
+                }
+
+                const pill = document.createElement('span');
+                pill.className = btnClass + ' inline-flex items-center justify-center';
+                pill.textContent = toPersianDigits(idx + 1);
+                container.appendChild(pill);
+            });
+        }
+
+        function renderQuestion() {
+            const q = activeQuestions[currentQuestionIdx];
+            if (!q) return;
+
+            document.getElementById('question-number-badge').textContent =
+                `سوال ${toPersianDigits(currentQuestionIdx + 1)} از ${toPersianDigits(activeQuestions.length)}`;
+            document.getElementById('question-topic-badge').textContent = `مبحث: ${q.topic}`;
+            document.getElementById('exam-progress-bar').style.width =
+                `${((currentQuestionIdx + 1) / activeQuestions.length) * 100}%`;
+
+            document.getElementById('question-text').innerHTML = q.text;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const optionLabels = ['الف', 'ب', 'ج', 'د'];
+
+            q.options.forEach((optHtml, optIdx) => {
+                const isSelected = userAnswers[currentQuestionIdx] === optIdx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-right p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
+                    isSelected
+                        ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
+                        : 'border-navy-100 bg-white hover:border-navy-300 hover:bg-navy-50/40'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-colors ${
+                        isSelected ? 'bg-emerald-600 text-white' : 'bg-navy-100 text-navy-800'
+                    }">
+                        ${optionLabels[optIdx]}
+                    </span>
+                    <span class="text-base font-bold text-navy-900 flex-grow">${optHtml}</span>
+                `;
+
+                btn.onclick = () => selectOption(optIdx);
+                optionsContainer.appendChild(btn);
+            });
+
+            // کنترل نمایش دکمه «سوال بعدی» در برابر «ثبت و پایان آزمون»
+            const nextBtn = document.getElementById('btn-next');
+            const finishBtn = document.getElementById('btn-finish');
+            if (currentQuestionIdx === activeQuestions.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+            }
+
+            renderQuestionPills();
+        }
+
+        function selectOption(optIdx) {
+            userAnswers[currentQuestionIdx] = optIdx;
+            renderQuestion();
+        }
+
+        // تایید رفتن به سوال بعدی (به دلیل یک‌طرفه بودن آزمون)
+        function confirmNextQuestion() {
+            if (currentQuestionIdx >= activeQuestions.length - 1) return;
+
+            if (userAnswers[currentQuestionIdx] === null) {
+                openModal({
+                    title: 'سوال بدون پاسخ',
+                    body: 'شما هنوز گزینه‌ای برای این سوال انتخاب نکرده‌اید! پس از رفتن به سوال بعدی امکان بازگشت وجود ندارد. آیا مطمئن هستید؟',
+                    confirmText: 'بله، برو به سوال بعدی',
+                    confirmColor: 'bg-amber-600 hover:bg-amber-700',
+                    onConfirm: () => {
+                        closeModal();
+                        currentQuestionIdx++;
+                        resetQuestionTimer();
+                        renderQuestion();
+                    }
+                });
+            } else {
+                currentQuestionIdx++;
+                resetQuestionTimer();
+                renderQuestion();
+            }
+        }
+
+        // =========================================================================
+        // ۶. پایان آزمون، تصحیح خودکار و ثبت گزارش امنیتی
+        // =========================================================================
+        function confirmFinishExam() {
+            const isLastUnanswered = userAnswers[currentQuestionIdx] === null;
+            let message = 'آیا از پایان آزمون و ثبت نهایی پاسخ‌های خود اطمینان دارید؟';
+            if (isLastUnanswered) {
+                message = 'شما به آخرین سوال پاسخ نداده‌اید! آیا مطمئن هستید که می‌خواهید آزمون را به پایان برسانید؟';
+            }
+
+            openModal({
+                title: 'تایید ثبت و پایان آزمون',
+                body: message,
+                confirmText: 'بله، ثبت نهایی آزمون',
+                confirmColor: 'bg-emerald-600 hover:bg-emerald-700',
+                onConfirm: () => {
+                    closeModal();
+                    finalizeExam('ثبت توسط دانش‌آموز');
+                }
+            });
+        }
+
+        function finalizeExam(finishReason = 'ثبت عادی') {
+            isExamActive = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            let correctCount = 0;
+            activeQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            const totalQuestions = activeQuestions.length;
+            const wrongOrBlankCount = totalQuestions - correctCount;
+            const scoreOutOf20 = correctCount * 2;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            const spentSeconds = Math.max(0, EXAM_DURATION_SECONDS - Math.max(0, remainingSeconds));
+            const durationFormatted = formatDuration(spentSeconds);
+
+            // تحلیل سرعت پاسخ‌گویی دانش‌آموز برای تشخیص پاسخ‌های مشکوک / غیرعادی
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const avgSecPerAnswered = answeredCount > 0 ? Math.round(spentSeconds / answeredCount) : 0;
+            const isSuspiciouslyFast = answeredCount >= 5 && avgSecPerAnswered < FAST_ANSWER_THRESHOLD_SEC;
+            const speedNote = isSuspiciouslyFast
+                ? `⚠️ سرعت غیرعادی (میانگین ${toPersianDigits(avgSecPerAnswered)} ثانیه به ازای هر سوال)`
+                : `سرعت عادی (میانگین ${toPersianDigits(avgSecPerAnswered)} ثانیه/سوال)`;
+
+            const now = new Date();
+            const persianDateTime = now.toLocaleDateString('fa-IR') + ' - ' +
+                now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+            const tabNote = tabSwitchCount > 0
+                ? `${toPersianDigits(tabSwitchCount)} بار خروج از صفحه`
+                : `بدون خروج غیرمجاز`;
+
+            const securityNote = `${tabNote} | ${speedNote} (${finishReason})`;
+
+            const newRecord = {
+                id: Date.now(),
+                name: currentStudent.name,
+                className: currentStudent.className,
+                score: scoreOutOf20,
+                correct: correctCount,
+                total: totalQuestions,
+                percentage: percentage,
+                duration: durationFormatted,
+                tabSwitches: tabSwitchCount,
+                isSuspiciouslyFast: isSuspiciouslyFast,
+                avgSecPerQuestion: avgSecPerAnswered,
+                securityNote: securityNote,
+                date: persianDateTime
+            };
+
+            const records = getRecords();
+            records.unshift(newRecord);
+            saveRecords(records);
+
+            try {
+                const locks = JSON.parse(localStorage.getItem(SUBMITTED_LOCK_KEY) || '[]');
+                const lockId = `${currentStudent.name}|${currentStudent.className}`;
+                if (!locks.includes(lockId)) {
+                    locks.push(lockId);
+                    localStorage.setItem(SUBMITTED_LOCK_KEY, JSON.stringify(locks));
+                }
+            } catch (e) {}
+
+            // ارسال اطلاعات همراه با گزارش خروج از صفحه به Google Sheet
+            lastSubmissionPayload = {
+                studentName: `${currentStudent.name} [${securityNote}]`,
+                studentClass: currentStudent.className,
+                score: scoreOutOf20,
+                percentage: percentage,
+                correctCount: correctCount,
+                totalQuestions: totalQuestions,
+                timeSpent: durationFormatted,
+                tabSwitches: tabSwitchCount,
+                submittedAt: persianDateTime
+            };
+
+            document.getElementById('res-student-name').textContent = `نتیجه آزمون: ${currentStudent.name}`;
+            document.getElementById('res-student-meta').textContent =
+                `کلاس: ${currentStudent.className}  |  زمان صرف‌شده: ${durationFormatted}  |  تاریخ: ${persianDateTime}`;
+
+            document.getElementById('res-score-20').textContent = toPersianDigits(scoreOutOf20);
+            document.getElementById('res-percent').textContent = `${toPersianDigits(percentage)}٪`;
+            document.getElementById('res-correct').textContent = toPersianDigits(correctCount);
+            document.getElementById('res-wrong').textContent = toPersianDigits(wrongOrBlankCount);
+
+            const secReportEl = document.getElementById('res-security-report');
+            if (secReportEl) {
+                secReportEl.textContent = `گزارش نظارت و زمان: ${securityNote}`;
+                secReportEl.className = (tabSwitchCount > 0 || isSuspiciouslyFast)
+                    ? 'mt-3 text-xs font-extrabold text-rose-300'
+                    : 'mt-3 text-xs font-bold text-emerald-200';
+            }
+
+            const feedbackEl = document.getElementById('res-feedback-banner');
+            if (tabSwitchCount >= MAX_TAB_SWITCHES) {
+                feedbackEl.textContent = '⚠️ آزمون شما به دلیل خروج مکرر از صفحه به صورت خودکار پایان یافت و گزارش شد.';
+                feedbackEl.className = 'mt-6 inline-block bg-rose-500/20 text-rose-200 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl border border-rose-400/40';
+            } else if (scoreOutOf20 >= 18) {
+                feedbackEl.textContent = '🌟 عالی! نتیجه شما با نمره درخشان ثبت شد.';
+                feedbackEl.className = 'mt-6 inline-block bg-emerald-500/20 text-emerald-200 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl border border-emerald-400/40';
+            } else if (scoreOutOf20 >= 14) {
+                feedbackEl.textContent = '👏 خوب بود! نتیجه آزمون شما ثبت شد.';
+                feedbackEl.className = 'mt-6 inline-block bg-sky-500/20 text-sky-200 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl border border-sky-400/40';
+            } else {
+                feedbackEl.textContent = '📚 نتیجه آزمون شما ثبت شد. برای موفقیت بیشتر تمرین بیشتری داشته باشید.';
+                feedbackEl.className = 'mt-6 inline-block bg-amber-500/20 text-amber-200 text-sm sm:text-base font-bold px-5 py-2.5 rounded-xl border border-amber-400/40';
+            }
+
+            renderReviewList();
+            previousView = 'view-result';
+            showView('view-result');
+
+            sendPayloadToGoogleSheet(lastSubmissionPayload);
+        }
+
+        function renderReviewList() {
+            const container = document.getElementById('review-list');
+            if (!container) return;
+            container.innerHTML = '';
+            const optionLabels = ['الف', 'ب', 'ج', 'د'];
+
+            activeQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correctIndex;
+                const isUnanswered = userAns === null;
+
+                let statusBadge = '';
+                let cardBorder = '';
+                let analysisTip = '';
+
+                if (isCorrect) {
+                    statusBadge = '<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-xl">✓ پاسخ صحیح (+۲ نمره)</span>';
+                    cardBorder = 'border-emerald-200 bg-emerald-50/20';
+                    analysisTip = `عالی! شما به مبحث «${q.topic}» تسلط کامل دارید و گزینه صحیح را انتخاب کردید.`;
+                } else if (isUnanswered) {
+                    statusBadge = '<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-xl">! بی‌پاسخ (۰ نمره)</span>';
+                    cardBorder = 'border-amber-200 bg-amber-50/20';
+                    analysisTip = `این سوال بدون پاسخ ماند. پیشنهاد می‌شود نکات و قوانین مربوط به مبحث «${q.topic}» را در کتاب درسی مرور کنید.`;
+                } else {
+                    statusBadge = '<span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-xl">✕ پاسخ نادرست (۰ نمره)</span>';
+                    cardBorder = 'border-rose-200 bg-rose-50/20';
+                    analysisTip = `پاسخ انتخابی شما نادرست بود. دقت در محاسبات و قوانین مبحث «${q.topic}» باعث جلوگیری از این اشتباه می‌شود.`;
+                }
+
+                const userAnsText = isUnanswered
+                    ? '<span class="text-amber-700 font-bold">پاسخی انتخاب نشده</span>'
+                    : `گزینه ${optionLabels[userAns]}: ${q.options[userAns]}`;
+
+                const correctAnsText = `گزینه ${optionLabels[q.correctIndex]}: ${q.options[q.correctIndex]}`;
+
+                const item = document.createElement('div');
+                item.className = `p-4 sm:p-5 rounded-2xl border ${cardBorder}`;
+                item.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <span class="font-black text-sm text-navy-900">سوال ${toPersianDigits(idx + 1)} — مبحث: ${q.topic}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="text-sm sm:text-base font-bold text-navy-900 mb-3 leading-relaxed">${q.text}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mb-3">
+                        <div class="bg-white p-2.5 rounded-xl border border-navy-100">
+                            <span class="text-navy-500">پاسخ شما: </span>
+                            <span class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userAnsText}</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                            <span class="text-navy-500">پاسخ صحیح: </span>
+                            <span class="font-bold text-emerald-700">${correctAnsText}</span>
+                        </div>
+                    </div>
+                    <div class="text-xs sm:text-sm text-navy-700 bg-white/80 p-3 rounded-xl border border-navy-100 leading-relaxed flex flex-wrap items-center justify-between gap-2">
+                        <div><strong class="text-navy-900">تحلیل عملکرد:</strong> ${analysisTip}</div>
+                        <span class="text-xs font-bold text-navy-500 bg-navy-50 px-2.5 py-1 rounded-lg">زمان صرف‌شده: ${formatDuration(questionTimeSpent[idx] || 0)}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function resetToLogin() {
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-class').value = '';
+            previousView = 'view-login';
+            showView('view-login');
+        }
+
+        // =========================================================================
+        // ۷. پنل دبیر، همگام‌سازی با Google Sheet، جدول نمرات و خروجی اکسل (CSV)
+        // =========================================================================
+        async function sendPayloadToGoogleSheet(payload) {
+            const statusBox = document.getElementById('sync-status-box');
+            const statusText = document.getElementById('sync-status-text');
+            const retryBtn = document.getElementById('btn-retry-sync');
+            const targetUrl = getActiveGoogleSheetUrl();
+
+            if (!targetUrl) {
+                if (statusBox && statusText && retryBtn) {
+                    statusBox.className = 'w-full max-w-2xl mx-auto mb-2 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-amber-50 border-amber-300 text-amber-800';
+                    statusText.textContent = '⚠️ لینک Google Sheet تنظیم نشده است (نمره فقط در این دستگاه ذخیره شد).';
+                    retryBtn.classList.add('hidden');
+                }
+                return;
+            }
+
+            if (statusBox && statusText && retryBtn) {
+                statusBox.className = 'w-full max-w-2xl mx-auto mb-2 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-sky-50 border-sky-200 text-sky-800';
+                statusText.textContent = '⏳ در حال ارسال خودکار نمره به دفتر نمره آنلاین دبیر...';
+                retryBtn.classList.add('hidden');
+            }
+
+            try {
+                await fetch(targetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (statusBox && statusText && retryBtn) {
+                    statusBox.className = 'w-full max-w-2xl mx-auto mb-2 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-emerald-300 text-emerald-800';
+                    statusText.textContent = '✅ نمره شما با موفقیت در دفتر نمره آنلاین دبیر (Google Sheet) ثبت شد.';
+                    retryBtn.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error('Google Sheet sync error:', err);
+                if (statusBox && statusText && retryBtn) {
+                    statusBox.className = 'w-full max-w-2xl mx-auto mb-2 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-rose-50 border-rose-300 text-rose-800';
+                    statusText.textContent = '❌ خطا در اتصال به اینترنت یا ثبت در Google Sheet! لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
+                    retryBtn.classList.remove('hidden');
+                }
+            }
+        }
+
+        function retrySyncToGoogleSheet() {
+            if (lastSubmissionPayload) {
+                sendPayloadToGoogleSheet(lastSubmissionPayload);
+            }
+        }
+
+        function toggleTeacherPanel(forceOpen = false) {
+            const teacherView = document.getElementById('view-teacher');
+            const isCurrentlyOpen = teacherView && !teacherView.classList.contains('hidden');
+
+            if (isCurrentlyOpen && !forceOpen) {
+                closeTeacherPanel();
+                return;
+            }
+
+            if (!isTeacherUnlocked) {
+                promptTeacherPassword();
+                return;
+            }
+
+            loadTeacherSettingsUI();
+            renderTeacherTable();
+            showView('view-teacher');
+        }
+
+        function promptTeacherPassword() {
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            modalTitle.textContent = 'ورود به پنل دبیر (حسین قزل)';
+            modalBody.innerHTML = `
+                <p class="mb-3 text-navy-700">برای مشاهده لیست نمرات و تنظیم اتصال به Google Sheet، رمز پنل دبیر را وارد کنید:</p>
+                <input type="password" id="modal-pin-input" dir="ltr" placeholder="رمز پنل: 1005"
+                    class="w-full rounded-xl border-2 border-navy-200 px-3.5 py-2.5 text-center font-mono text-base focus:border-emerald-500 focus:outline-none">
+                <p id="modal-pin-error" class="hidden text-rose-600 text-xs font-bold mt-2">رمز وارد شده اشتباه است!</p>
+            `;
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = 'ورود به پنل';
+            confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer';
+            confirmBtn.onclick = () => {
+                const inputEl = document.getElementById('modal-pin-input');
+                const entered = (inputEl ? inputEl.value : '').trim();
+                if (entered === getTeacherPin()) {
+                    isTeacherUnlocked = true;
+                    closeModal();
+                    loadTeacherSettingsUI();
+                    renderTeacherTable();
+                    showView('view-teacher');
+                } else {
+                    const errEl = document.getElementById('modal-pin-error');
+                    if (errEl) errEl.classList.remove('hidden');
+                }
+            };
+
+            document.getElementById('modal-cancel-btn').classList.remove('hidden');
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                const inputEl = document.getElementById('modal-pin-input');
+                if (inputEl) inputEl.focus();
+            }, 100);
+        }
+
+        function loadTeacherSettingsUI() {
+            const activeUrl = getActiveGoogleSheetUrl();
+            const urlInput = document.getElementById('google-sheet-url-input');
+            const pinInput = document.getElementById('teacher-pin-input');
+            const feedbackEl = document.getElementById('teacher-settings-feedback');
+            if (urlInput) urlInput.value = activeUrl;
+            if (pinInput) pinInput.value = getTeacherPin();
+            if (feedbackEl) feedbackEl.textContent = '';
+
+            const badge = document.getElementById('sheet-connection-badge');
+            if (badge) {
+                if (activeUrl) {
+                    badge.textContent = 'وضعیت: متصل به Google Sheet';
+                    badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                } else {
+                    badge.textContent = 'وضعیت: تنظیم نشده';
+                    badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                }
+            }
+        }
+
+        function saveTeacherSettings() {
+            const urlVal = (document.getElementById('google-sheet-url-input').value || '').trim();
+            const pinVal = (document.getElementById('teacher-pin-input').value || '').trim();
+
+            if (urlVal) {
+                localStorage.setItem(SHEET_URL_STORAGE_KEY, urlVal);
+            } else {
+                localStorage.removeItem(SHEET_URL_STORAGE_KEY);
+            }
+
+            if (pinVal) {
+                localStorage.setItem(TEACHER_PIN_STORAGE_KEY, pinVal);
+            }
+
+            loadTeacherSettingsUI();
+            const feedback = document.getElementById('teacher-settings-feedback');
+            if (feedback) {
+                feedback.className = 'text-xs font-bold text-emerald-700';
+                feedback.textContent = '✓ تنظیمات با موفقیت در این مرورگر ذخیره شد.';
+            }
+        }
+
+        async function testGoogleSheetConnection() {
+            const urlVal = (document.getElementById('google-sheet-url-input').value || '').trim() || getActiveGoogleSheetUrl();
+            const feedback = document.getElementById('teacher-settings-feedback');
+
+            if (!urlVal || urlVal === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                if (feedback) {
+                    feedback.className = 'text-xs font-bold text-rose-600';
+                    feedback.textContent = 'لطفاً ابتدا لینک معتبر Web App را در کادر بالا وارد کنید.';
+                }
+                return;
+            }
+
+            if (feedback) {
+                feedback.className = 'text-xs font-bold text-sky-700';
+                feedback.textContent = '⏳ در حال ارسال رکورد آزمایشی...';
+            }
+
+            try {
+                await fetch(urlVal, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        studentName: 'تست اتصال (دبیر: حسین قزل)',
+                        studentClass: 'آزمایشی',
+                        score: 20,
+                        percentage: 100,
+                        correctCount: 10,
+                        totalQuestions: 10,
+                        timeSpent: '00:10',
+                        submittedAt: new Date().toLocaleString('fa-IR')
+                    })
+                });
+                if (feedback) {
+                    feedback.className = 'text-xs font-bold text-emerald-700';
+                    feedback.textContent = '✅ درخواست ارسال شد! لطفاً جدول Google Sheet خود را بررسی کنید.';
+                }
+            } catch (e) {
+                if (feedback) {
+                    feedback.className = 'text-xs font-bold text-rose-600';
+                    feedback.textContent = '❌ خطا در ارسال آزمایشی. اتصال اینترنت و آدرس لینک را بررسی کنید.';
+                }
+            }
+        }
+
+        async function loadRecordsFromGoogleSheet() {
+            const targetUrl = (document.getElementById('google-sheet-url-input').value || '').trim() || getActiveGoogleSheetUrl();
+            const feedback = document.getElementById('teacher-settings-feedback');
+
+            if (!targetUrl) {
+                if (feedback) {
+                    feedback.className = 'text-xs font-bold text-rose-600';
+                    feedback.textContent = 'لینک Google Sheet تنظیم نشده است.';
+                }
+                return;
+            }
+
+            if (feedback) {
+                feedback.className = 'text-xs font-bold text-sky-700';
+                feedback.textContent = '⏳ در حال دریافت لیست نمرات از گوگل شیت...';
+            }
+
+            try {
+                const res = await fetch(targetUrl);
+                const data = await res.json();
+                if (data && data.status === 'success' && Array.isArray(data.records)) {
+                    const formatted = data.records.map((item, index) => ({
+                        id: item.id || (Date.now() + index),
+                        name: item.name || '---',
+                        className: item.className || 'ثبت نشده',
+                        score: Number(item.score) || 0,
+                        correct: Number(item.correct) || 0,
+                        total: Number(item.total) || 10,
+                        percentage: Number(item.percentage) || 0,
+                        duration: item.duration || '۰۰:۰۰',
+                        securityNote: 'ثبت‌شده در گوگل شیت',
+                        date: item.date || ''
+                    }));
+                    saveRecords(formatted);
+                    renderTeacherTable();
+                    if (feedback) {
+                        feedback.className = 'text-xs font-bold text-emerald-700';
+                        feedback.textContent = `✅ ${toPersianDigits(formatted.length)} رکورد از گوگل شیت بارگذاری شد.`;
+                    }
+                } else {
+                    throw new Error('Invalid response');
+                }
+            } catch (err) {
+                console.error('Error loading from Google Sheet:', err);
+                if (feedback) {
+                    feedback.className = 'text-xs font-bold text-rose-600';
+                    feedback.textContent = '❌ امکان خواندن خودکار از گوگل شیت فراهم نشد (دسترسی Any one را در Deploy بررسی کنید).';
+                }
+            }
+        }
+
+        function closeTeacherPanel() {
+            showView(previousView || 'view-login');
+        }
+
+        function renderTeacherTable() {
+            const records = getRecords();
+            const searchQuery = (document.getElementById('teacher-search').value || '').trim().toLowerCase();
+
+            const total = records.length;
+            const avg = total > 0
+                ? (records.reduce((sum, r) => sum + r.score, 0) / total).toFixed(1)
+                : 0;
+            const max = total > 0
+                ? Math.max(...records.map(r => r.score))
+                : 0;
+
+            document.getElementById('stat-total-students').textContent = `${toPersianDigits(total)} نفر`;
+            document.getElementById('stat-avg-score').textContent = toPersianDigits(avg);
+            document.getElementById('stat-max-score').textContent = toPersianDigits(max);
+
+            const filtered = records.filter(r =>
+                r.name.toLowerCase().includes(searchQuery) ||
+                r.className.toLowerCase().includes(searchQuery)
+            );
+
+            const tbody = document.getElementById('teacher-table-body');
+            const emptyState = document.getElementById('teacher-empty-state');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach((rec, idx) => {
+                const scoreBadgeColor = rec.score >= 16
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : rec.score >= 12
+                        ? 'bg-sky-100 text-sky-800 border-sky-200'
+                        : 'bg-rose-100 text-rose-800 border-rose-200';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-navy-50/60 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-bold text-navy-600">${toPersianDigits(idx + 1)}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-navy-900">${escapeHtml(rec.name)}</td>
+                    <td class="py-3.5 px-4 text-navy-700">${escapeHtml(rec.className)}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block px-3 py-1 rounded-xl font-black text-xs border ${scoreBadgeColor}">
+                            ${toPersianDigits(rec.score)} از ۲۰
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-navy-700">${toPersianDigits(rec.correct)} از ${toPersianDigits(rec.total)}</td>
+                    <td class="py-3.5 px-4 text-navy-600">${rec.duration}</td>
+                    <td class="py-3.5 px-4 text-xs font-bold text-amber-900">${escapeHtml(rec.securityNote || ((rec.tabSwitches || 0) + ' خروج'))}</td>
+                    <td class="py-3.5 px-4 text-xs text-navy-600">${rec.date}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button type="button" onclick="deleteSingleRecord(${rec.id})" title="حذف این مورد" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteSingleRecord(id) {
+            openModal({
+                title: 'حذف نمره دانش‌آموز',
+                body: 'آیا از حذف این رکورد از لیست نمرات اطمینان دارید؟',
+                confirmText: 'بله، حذف شود',
+                confirmColor: 'bg-rose-600 hover:bg-rose-700',
+                onConfirm: () => {
+                    const updated = getRecords().filter(r => r.id !== id);
+                    saveRecords(updated);
+                    renderTeacherTable();
+                    closeModal();
+                }
+            });
+        }
+
+        function confirmClearAllRecords() {
+            const records = getRecords();
+            if (records.length === 0) return;
+
+            openModal({
+                title: 'پاک کردن کل لیست نمرات',
+                body: 'هشدار: با تایید این گزینه، تمام نمرات ثبت‌شده دانش‌آموزان در این مرورگر حذف خواهند شد. آیا مطمئن هستید؟',
+                confirmText: 'بله، همه پاک شوند',
+                confirmColor: 'bg-rose-600 hover:bg-rose-700',
+                onConfirm: () => {
+                    saveRecords([]);
+                    renderTeacherTable();
+                    closeModal();
+                }
+            });
+        }
+
+        function exportCSV() {
+            const records = getRecords();
+            if (records.length === 0) {
+                openModal({
+                    title: 'لیست نمرات خالی است',
+                    body: 'هنوز هیچ نمره‌ای برای خروجی گرفتن ثبت نشده است.',
+                    confirmText: 'متوجه شدم',
+                    hideCancel: true,
+                    onConfirm: () => closeModal()
+                });
+                return;
+            }
+
+            let csvContent = '\uFEFF';
+            csvContent += 'ردیف,نام و نام خانوادگی,کلاس,نمره از 20,درصد,تعداد صحیح,کل سوالات,مدت زمان,گزارش نظارت و سرعت,تاریخ ثبت,دبیر\n';
+
+            records.forEach((r, index) => {
+                const row = [
+                    index + 1,
+                    `"${String(r.name).replace(/"/g, '""')}"`,
+                    `"${String(r.className).replace(/"/g, '""')}"`,
+                    r.score,
+                    `${r.percentage}%`,
+                    r.correct,
+                    r.total,
+                    `"${String(r.duration).replace(/"/g, '""')}"`,
+                    `"${String(r.securityNote || (r.tabSwitches || 0) + ' خروج').replace(/"/g, '""')}"`,
+                    `"${String(r.date).replace(/"/g, '""')}"`,
+                    '"حسین قزل"'
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'نمرات_آزمون_ریاضی_نهم_فصل4_متوسط_حسین_قزل.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // =========================================================================
+        // ۸. توابع کمکی مودال و امنیت نمایش متن
+        // =========================================================================
+        function openModal({ title, body, confirmText = 'تایید', confirmColor = 'bg-emerald-600 hover:bg-emerald-700', hideCancel = false, onConfirm }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = confirmText;
+            confirmBtn.className = `px-5 py-2.5 rounded-xl text-white text-sm font-bold transition-colors cursor-pointer ${confirmColor}`;
+            confirmBtn.onclick = onConfirm;
+
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            if (hideCancel) {
+                cancelBtn.classList.add('hidden');
+            } else {
+                cancelBtn.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateRecordsBadge();
+        });
+    </script>
+</body>
+</html>
